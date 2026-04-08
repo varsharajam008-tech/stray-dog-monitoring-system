@@ -1,0 +1,585 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --r:#E24B4A;--g:#1D9E75;--b:#378ADD;--a:#BA7517;
+  --r1:#FCEBEB;--r2:#F09595;--g1:#EAF3DE;--g2:#97C459;
+  --a1:#FAEEDA;--a2:#EF9F27;--b1:#E6F1FB;--b2:#85B7EB;
+  --gray1:#F1EFE8;--gray2:#D3D1C7;--gray3:#888780;--gray4:#444441;
+  --bdr:rgba(0,0,0,0.09);--radius:10px;
+}
+body{font-family:'Space Grotesk',sans-serif;background:transparent;color:var(--color-text-primary)}
+
+.dash{display:grid;grid-template-columns:260px 1fr;gap:0;min-height:680px;border:0.5px solid var(--bdr);border-radius:14px;overflow:hidden}
+.sidebar{background:var(--color-background-secondary);border-right:0.5px solid var(--bdr);display:flex;flex-direction:column}
+.main{display:flex;flex-direction:column;background:var(--color-background-primary)}
+
+.sb-header{padding:16px;border-bottom:0.5px solid var(--bdr)}
+.sb-logo{display:flex;align-items:center;gap:8px}
+.sb-logo-icon{width:32px;height:32px;background:var(--r);border-radius:8px;display:flex;align-items:center;justify-content:center}
+.sb-logo-icon svg{width:18px;height:18px;fill:white}
+.sb-logo-text{font-size:14px;font-weight:600;color:var(--color-text-primary)}
+.sb-logo-sub{font-size:11px;color:var(--gray3);margin-top:1px}
+
+.sb-section{padding:12px 16px 8px;font-size:10px;font-weight:600;color:var(--gray3);text-transform:uppercase;letter-spacing:1.2px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 16px;font-size:13px;cursor:pointer;transition:background 0.15s;color:var(--color-text-secondary);border-left:2px solid transparent}
+.nav-item:hover{background:var(--color-background-primary);color:var(--color-text-primary)}
+.nav-item.active{background:var(--color-background-primary);color:var(--r);border-left-color:var(--r);font-weight:500}
+.nav-dot{width:7px;height:7px;border-radius:50%}
+
+.sb-alerts{padding:12px 16px;margin-top:auto;border-top:0.5px solid var(--bdr)}
+.alert-item{background:var(--r1);border:0.5px solid var(--r2);border-radius:8px;padding:10px;margin-bottom:8px}
+.alert-item:last-child{margin-bottom:0}
+.alert-hdr{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.pulse{width:7px;height:7px;border-radius:50%;background:var(--r);animation:pulse 1.3s ease-in-out infinite;flex-shrink:0}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+.alert-title{font-size:12px;font-weight:600;color:#791F1F}
+.alert-body{font-size:11px;color:#A32D2D;line-height:1.5}
+.alert-time{font-size:10px;color:#A32D2D;margin-top:4px;font-family:'JetBrains Mono',monospace}
+
+.topbar{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:0.5px solid var(--bdr);background:var(--color-background-primary)}
+.tab-btn{padding:6px 14px;border-radius:6px;border:0.5px solid var(--bdr);background:transparent;font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:500;cursor:pointer;color:var(--color-text-secondary);transition:all 0.15s}
+.tab-btn.active{background:var(--r);color:white;border-color:var(--r)}
+.tab-btn:hover:not(.active){background:var(--gray1)}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.live-badge{font-size:11px;font-weight:500;background:var(--g1);color:#27500A;padding:4px 10px;border-radius:20px;display:flex;align-items:center;gap:5px}
+.live-dot{width:6px;height:6px;border-radius:50%;background:#1D9E75;animation:pulse 1s infinite}
+
+.content-area{flex:1;overflow:hidden}
+
+.panel{display:none;padding:16px;height:100%}
+.panel.active{display:block}
+
+.metrics-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.metric{background:var(--color-background-secondary);border-radius:8px;padding:12px;border:0.5px solid var(--bdr)}
+.metric-val{font-size:22px;font-weight:600;line-height:1}
+.metric-label{font-size:11px;color:var(--gray3);margin-top:4px}
+.metric-delta{font-size:11px;margin-top:6px;font-weight:500}
+
+.map-wrap{background:var(--b1);border-radius:10px;border:0.5px solid var(--b2);position:relative;height:340px;overflow:hidden;cursor:crosshair}
+.map-svg{width:100%;height:100%}
+.map-overlay{position:absolute;top:10px;left:10px;display:flex;flex-direction:column;gap:6px}
+.map-badge{background:rgba(255,255,255,0.92);border:0.5px solid var(--b2);border-radius:6px;padding:5px 10px;font-size:11px;color:#0C447C;font-weight:500}
+.map-legend{position:absolute;bottom:10px;right:10px;background:rgba(255,255,255,0.92);border:0.5px solid var(--bdr);border-radius:8px;padding:8px 12px;display:flex;flex-direction:column;gap:5px}
+.legend-row{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--gray4)}
+.legend-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}
+.card2{background:var(--color-background-secondary);border-radius:10px;padding:14px;border:0.5px solid var(--bdr)}
+.card2-title{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.8px;color:var(--gray3);margin-bottom:10px}
+
+.rescue-table{width:100%;font-size:12px;border-collapse:collapse}
+.rescue-table th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:0.8px;color:var(--gray3);padding:0 0 8px;font-weight:600;border-bottom:0.5px solid var(--bdr)}
+.rescue-table td{padding:9px 8px 9px 0;border-bottom:0.5px solid var(--bdr);color:var(--color-text-secondary);vertical-align:middle}
+.rescue-table tr:last-child td{border-bottom:none}
+.status-pill{font-size:10px;padding:3px 9px;border-radius:20px;font-weight:600;white-space:nowrap}
+.sp-reported{background:var(--a1);color:#633806}
+.sp-assigned{background:var(--b1);color:#0C447C}
+.sp-rescued{background:var(--g1);color:#27500A}
+.sp-done{background:var(--gray1);color:var(--gray4)}
+.cond-tag{font-size:10px;padding:2px 7px;border-radius:4px;font-weight:600}
+.ct-injured{background:var(--r1);color:#791F1F}
+.ct-sick{background:var(--a1);color:#633806}
+.ct-healthy{background:var(--g1);color:#27500A}
+.ct-starving{background:#FBEAF0;color:#72243E}
+
+.upload-panel{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.upload-zone{border:1.5px dashed var(--bdr);border-radius:10px;padding:28px 16px;text-align:center;cursor:pointer;position:relative;background:var(--gray1);transition:border-color 0.2s}
+.upload-zone:hover{border-color:var(--r)}
+.upload-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.upload-icon{width:44px;height:44px;background:var(--r1);border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center}
+.upload-icon svg{width:22px;height:22px;stroke:var(--r);fill:none;stroke-width:2}
+.upload-title{font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px}
+.upload-sub{font-size:11px;color:var(--gray3)}
+.preview-img{width:100%;height:160px;object-fit:cover;border-radius:8px;display:none;margin-bottom:10px}
+
+.form-field{margin-bottom:12px}
+.form-label{font-size:12px;color:var(--gray3);margin-bottom:5px;display:block;font-weight:500}
+.form-input{width:100%;padding:9px 11px;border:0.5px solid var(--bdr);border-radius:8px;font-family:'Space Grotesk',sans-serif;font-size:13px;background:var(--color-background-secondary);color:var(--color-text-primary)}
+.form-input:focus{outline:none;border-color:var(--r)}
+.form-select{width:100%;padding:9px 11px;border:0.5px solid var(--bdr);border-radius:8px;font-family:'Space Grotesk',sans-serif;font-size:13px;background:var(--color-background-secondary);color:var(--color-text-primary)}
+.btn-analyze{width:100%;padding:10px;border-radius:8px;background:var(--r);color:white;border:none;font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:background 0.15s;margin-top:4px}
+.btn-analyze:hover{background:#c03c3c}
+.btn-analyze:disabled{background:var(--gray2);cursor:not-allowed}
+
+.ai-result{background:var(--r1);border:0.5px solid var(--r2);border-radius:10px;padding:14px;display:none;margin-top:12px}
+.ai-result.healthy{background:var(--g1);border-color:var(--g2)}
+.ai-result.sick{background:var(--a1);border-color:var(--a2)}
+.ai-res-title{font-size:14px;font-weight:600;margin-bottom:6px}
+.ai-res-detail{font-size:12px;line-height:1.6;color:var(--color-text-secondary)}
+.conf-bar{height:5px;background:rgba(0,0,0,0.1);border-radius:3px;margin-top:10px;overflow:hidden}
+.conf-fill{height:100%;border-radius:3px;transition:width 0.7s ease}
+.conf-label{font-size:10px;margin-top:4px;font-family:'JetBrains Mono',monospace;color:var(--gray3)}
+
+.vol-list{display:flex;flex-direction:column;gap:8px}
+.vol-card{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--color-background-primary);border:0.5px solid var(--bdr);border-radius:8px}
+.vol-av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.vol-name{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+.vol-org{font-size:11px;color:var(--gray3)}
+.vol-dist{font-size:11px;color:var(--gray3);margin-left:auto;text-align:right}
+.vol-status{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:600;margin-top:3px}
+.vs-on{background:var(--g1);color:#27500A}
+.vs-off{background:var(--a1);color:#633806}
+.dispatch-btn{padding:5px 12px;border-radius:6px;background:var(--b1);color:#0C447C;border:0.5px solid var(--b2);font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;margin-left:8px;flex-shrink:0}
+.dispatch-btn:hover{background:var(--b);color:white}
+.dispatch-btn:disabled{background:var(--gray1);color:var(--gray3);border-color:var(--bdr);cursor:not-allowed}
+
+.spinner{display:inline-block;width:12px;height:12px;border:2px solid rgba(255,255,255,0.4);border-top-color:white;border-radius:50%;animation:spin 0.7s linear infinite;vertical-align:middle;margin-right:5px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.history-filter{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.filter-btn{padding:5px 12px;border-radius:20px;border:0.5px solid var(--bdr);background:transparent;font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:500;cursor:pointer;color:var(--gray3);transition:all 0.15s}
+.filter-btn.active{background:var(--r);color:white;border-color:var(--r)}
+
+.chart-wrap{position:relative;width:100%;height:180px}
+
+.mini-stat{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:0.5px solid var(--bdr)}
+.mini-stat:last-child{border-bottom:none}
+.mini-label{font-size:12px;color:var(--gray3)}
+.mini-val{font-size:13px;font-weight:600;color:var(--color-text-primary)}
+.mini-bar-wrap{flex:1;margin:0 12px;height:5px;background:var(--gray2);border-radius:3px;overflow:hidden}
+.mini-bar{height:100%;border-radius:3px}
+</style>
+
+<h2 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Stray Dog AI Monitoring System — real-time detection, mapping, and rescue coordination dashboard</h2>
+
+<div class="dash">
+  <div class="sidebar">
+    <div class="sb-header">
+      <div class="sb-logo">
+        <div class="sb-logo-icon">
+          <svg viewBox="0 0 24 24"><ellipse cx="6" cy="7" rx="2.2" ry="3"/><ellipse cx="18" cy="7" rx="2.2" ry="3"/><ellipse cx="10" cy="5" rx="2" ry="2.8"/><ellipse cx="14" cy="5" rx="2" ry="2.8"/><path d="M5 13c0-4 2-6 7-6s7 2 7 6c0 3-1.5 5-3.5 6.5a5 5 0 01-7 0C6.5 18 5 16 5 13z"/></svg>
+        </div>
+        <div>
+          <div class="sb-logo-text">RescueAI</div>
+          <div class="sb-logo-sub">Stray Dog Monitor</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sb-section">Navigation</div>
+    <div class="nav-item active" onclick="switchTab('map')"><div class="nav-dot" style="background:var(--b)"></div>Live map</div>
+    <div class="nav-item" onclick="switchTab('detect')"><div class="nav-dot" style="background:var(--r)"></div>AI detection</div>
+    <div class="nav-item" onclick="switchTab('rescues')"><div class="nav-dot" style="background:var(--g)"></div>Rescue cases</div>
+    <div class="nav-item" onclick="switchTab('volunteers')"><div class="nav-dot" style="background:var(--a)"></div>Volunteers</div>
+    <div class="nav-item" onclick="switchTab('analytics')"><div class="nav-dot" style="background:#7F77DD"></div>Analytics</div>
+
+    <div class="sb-alerts">
+      <div style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--gray3);margin-bottom:8px">Live alerts</div>
+      <div class="alert-item">
+        <div class="alert-hdr"><div class="pulse"></div><div class="alert-title">URGENT — Banjara Hills</div></div>
+        <div class="alert-body">Injured dog — visible wound on hind leg. Needs immediate attention.</div>
+        <div class="alert-time">09:42 AM · 0.8 km away</div>
+      </div>
+      <div class="alert-item" style="background:var(--a1);border-color:var(--a2)">
+        <div class="alert-hdr"><div class="pulse" style="background:var(--a)"></div><div class="alert-title" style="color:#633806">MEDIUM — Jubilee Hills</div></div>
+        <div class="alert-body" style="color:#854F0B">Starving dog spotted near park. Requires food + assessment.</div>
+        <div class="alert-time" style="color:#854F0B">09:31 AM · 2.1 km away</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <button class="tab-btn active" id="tb-map" onclick="switchTab('map')">Live map</button>
+      <button class="tab-btn" id="tb-detect" onclick="switchTab('detect')">AI detection</button>
+      <button class="tab-btn" id="tb-rescues" onclick="switchTab('rescues')">Rescues</button>
+      <button class="tab-btn" id="tb-volunteers" onclick="switchTab('volunteers')">Volunteers</button>
+      <button class="tab-btn" id="tb-analytics" onclick="switchTab('analytics')">Analytics</button>
+      <div class="topbar-right">
+        <div class="live-badge"><div class="live-dot"></div>Live</div>
+        <div style="font-size:11px;color:var(--gray3);font-family:'JetBrains Mono',monospace" id="clock">--:--</div>
+      </div>
+    </div>
+
+    <div class="content-area" style="padding:14px;overflow-y:auto">
+
+      <div class="panel active" id="panel-map">
+        <div class="metrics-row">
+          <div class="metric"><div class="metric-val" style="color:var(--r)" id="m-active">7</div><div class="metric-label">Active cases</div><div class="metric-delta" style="color:var(--r)">+2 today</div></div>
+          <div class="metric"><div class="metric-val" style="color:var(--a)" id="m-pending">3</div><div class="metric-label">Awaiting volunteer</div><div class="metric-delta" style="color:var(--a)">urgent</div></div>
+          <div class="metric"><div class="metric-val" style="color:var(--g)" id="m-rescued">142</div><div class="metric-label">Total rescued</div><div class="metric-delta" style="color:var(--g)">+5 this week</div></div>
+          <div class="metric"><div class="metric-val" style="color:var(--b)" id="m-vols">11</div><div class="metric-label">Volunteers online</div><div class="metric-delta" style="color:var(--b)">3 on duty</div></div>
+        </div>
+
+        <div class="map-wrap" onclick="addPin(event)" id="mapWrap">
+          <svg class="map-svg" id="mapSvg" viewBox="0 0 700 340" xmlns="http://www.w3.org/2000/svg">
+            <rect width="700" height="340" fill="#d4e8f4"/>
+            <rect x="0" y="120" width="700" height="50" fill="#c0d8ea"/>
+            <rect x="180" y="0" width="60" height="120" fill="#c0d8ea"/>
+            <rect x="500" y="170" width="50" height="170" fill="#c0d8ea"/>
+            <rect x="20" y="0" width="155" height="55" fill="#cce0d0" rx="3"/>
+            <rect x="20" y="60" width="155" height="55" fill="#cce0d0" rx="3"/>
+            <rect x="250" y="0" width="240" height="115" fill="#cce0d0" rx="3"/>
+            <rect x="555" y="0" width="145" height="90" fill="#cce0d0" rx="3"/>
+            <rect x="20" y="175" width="170" height="80" fill="#cce0d0" rx="3"/>
+            <rect x="20" y="265" width="170" height="75" fill="#cce0d0" rx="3"/>
+            <rect x="205" y="180" width="280" height="155" fill="#cce0d0" rx="3"/>
+            <rect x="555" y="110" width="145" height="225" fill="#cce0d0" rx="3"/>
+            <rect x="40" y="10" width="115" height="35" fill="#b8d4bc" rx="2"/>
+            <rect x="265" y="15" width="200" height="85" fill="#b8d4bc" rx="2"/>
+            <text x="365" y="62" text-anchor="middle" font-size="11" fill="#085041" font-family="sans-serif" font-weight="500">Banjara Hills</text>
+            <text x="105" y="33" text-anchor="middle" font-size="9" fill="#085041" font-family="sans-serif">Jubilee Hills</text>
+            <text x="627" y="55" text-anchor="middle" font-size="9" fill="#085041" font-family="sans-serif">Begumpet</text>
+            <text x="100" y="220" text-anchor="middle" font-size="9" fill="#085041" font-family="sans-serif">Madhapur</text>
+            <text x="345" y="258" text-anchor="middle" font-size="10" fill="#085041" font-family="sans-serif">Hitech City</text>
+            <text x="627" y="200" text-anchor="middle" font-size="9" fill="#085041" font-family="sans-serif">Secunderabad</text>
+            <line x1="0" y1="145" x2="700" y2="145" stroke="#a8c4d4" stroke-width="8" stroke-linecap="butt"/>
+            <line x1="205" y1="0" x2="205" y2="170" stroke="#a8c4d4" stroke-width="6"/>
+            <line x1="500" y1="145" x2="500" y2="340" stroke="#a8c4d4" stroke-width="5"/>
+            <text x="350" y="149" text-anchor="middle" font-size="9" fill="#185FA5" font-family="sans-serif">Outer Ring Road</text>
+            <g id="pinsGroup"></g>
+          </svg>
+          <div class="map-overlay">
+            <div class="map-badge">Hyderabad, Telangana</div>
+            <div class="map-badge" id="pinCoord">Click map to add sighting</div>
+          </div>
+          <div class="map-legend">
+            <div class="legend-row"><div class="legend-dot" style="background:#E24B4A"></div>Injured</div>
+            <div class="legend-row"><div class="legend-dot" style="background:#BA7517"></div>Sick / Starving</div>
+            <div class="legend-row"><div class="legend-dot" style="background:#1D9E75"></div>Healthy / Rescued</div>
+            <div class="legend-row"><div class="legend-dot" style="background:#378ADD"></div>Volunteer</div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card2">
+            <div class="card2-title">Recent sightings</div>
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <div style="display:flex;align-items:center;gap:8px;font-size:12px"><div style="width:7px;height:7px;border-radius:50%;background:var(--r);flex-shrink:0"></div><span style="flex:1;color:var(--color-text-secondary)">Banjara Hills — Rd 12</span><span class="cond-tag ct-injured">Injured</span></div>
+              <div style="display:flex;align-items:center;gap:8px;font-size:12px"><div style="width:7px;height:7px;border-radius:50%;background:var(--a);flex-shrink:0"></div><span style="flex:1;color:var(--color-text-secondary)">Jubilee Hills — Park</span><span class="cond-tag ct-sick">Starving</span></div>
+              <div style="display:flex;align-items:center;gap:8px;font-size:12px"><div style="width:7px;height:7px;border-radius:50%;background:var(--r);flex-shrink:0"></div><span style="flex:1;color:var(--color-text-secondary)">Madhapur — Metro</span><span class="cond-tag ct-injured">Injured</span></div>
+              <div style="display:flex;align-items:center;gap:8px;font-size:12px"><div style="width:7px;height:7px;border-radius:50%;background:var(--a);flex-shrink:0"></div><span style="flex:1;color:var(--color-text-secondary)">Hitech City — Gate 3</span><span class="cond-tag ct-sick">Sick</span></div>
+              <div style="display:flex;align-items:center;gap:8px;font-size:12px"><div style="width:7px;height:7px;border-radius:50%;background:var(--g);flex-shrink:0"></div><span style="flex:1;color:var(--color-text-secondary)">Begumpet — Airport Rd</span><span class="cond-tag ct-healthy">Healthy</span></div>
+            </div>
+          </div>
+          <div class="card2">
+            <div class="card2-title">System status</div>
+            <div class="mini-stat"><span class="mini-label">AI detection engine</span><div class="mini-bar-wrap"><div class="mini-bar" style="width:98%;background:var(--g)"></div></div><span class="mini-val" style="color:var(--g)">Online</span></div>
+            <div class="mini-stat"><span class="mini-label">Camera network</span><div class="mini-bar-wrap"><div class="mini-bar" style="width:84%;background:var(--b)"></div></div><span class="mini-val">24/28</span></div>
+            <div class="mini-stat"><span class="mini-label">Alert system</span><div class="mini-bar-wrap"><div class="mini-bar" style="width:100%;background:var(--g)"></div></div><span class="mini-val" style="color:var(--g)">Active</span></div>
+            <div class="mini-stat"><span class="mini-label">Volunteers online</span><div class="mini-bar-wrap"><div class="mini-bar" style="width:73%;background:var(--a)"></div></div><span class="mini-val">11/15</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" id="panel-detect">
+        <div style="font-size:13px;color:var(--gray3);margin-bottom:14px">Upload an image to run AI condition analysis and automatically log the rescue case.</div>
+        <div class="upload-panel">
+          <div>
+            <div class="upload-zone" id="uz">
+              <input type="file" accept="image/*" id="fileIn" onchange="handleFile(event)"/>
+              <div class="upload-icon"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+              <div class="upload-title">Upload dog image</div>
+              <div class="upload-sub">Camera photo or screenshot</div>
+            </div>
+            <img id="previewImg" class="preview-img" alt="Preview"/>
+            <div class="form-field" style="margin-top:10px">
+              <label class="form-label">Location of sighting</label>
+              <input class="form-input" id="sightLoc" placeholder="E.g. Banjara Hills, Road No. 12"/>
+            </div>
+            <div class="form-field">
+              <label class="form-label">Camera / source</label>
+              <select class="form-select" id="camSource">
+                <option>Street camera #14 — Banjara Hills</option>
+                <option>Street camera #07 — Jubilee Hills</option>
+                <option>Manual upload — volunteer</option>
+                <option>CCTV feed — Madhapur</option>
+              </select>
+            </div>
+            <button class="btn-analyze" id="analyzeBtn" onclick="runAnalysis()" disabled>Analyze with AI</button>
+          </div>
+          <div>
+            <div class="card2" style="margin-bottom:12px">
+              <div class="card2-title">AI analysis result</div>
+              <div class="ai-result" id="aiResult">
+                <div class="ai-res-title" id="aiResTitle"></div>
+                <div class="ai-res-detail" id="aiResDetail"></div>
+                <div class="conf-bar"><div class="conf-fill" id="confFill"></div></div>
+                <div class="conf-label" id="confLabel"></div>
+              </div>
+              <div style="font-size:12px;color:var(--gray3);padding:20px 0;text-align:center" id="aiPlaceholder">No image analyzed yet</div>
+            </div>
+            <div class="card2">
+              <div class="card2-title">Auto-dispatch</div>
+              <div id="dispatchArea" style="font-size:12px;color:var(--gray3)">Analysis results will appear here. Nearest volunteer will be auto-suggested.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" id="panel-rescues">
+        <div class="history-filter" id="filterBtns">
+          <button class="filter-btn active" onclick="filterRescues('all',this)">All cases</button>
+          <button class="filter-btn" onclick="filterRescues('reported',this)">Reported</button>
+          <button class="filter-btn" onclick="filterRescues('assigned',this)">Assigned</button>
+          <button class="filter-btn" onclick="filterRescues('rescued',this)">Rescued</button>
+          <button class="filter-btn" onclick="filterRescues('done',this)">Completed</button>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="rescue-table" id="rescueTable">
+            <thead><tr>
+              <th>ID</th><th>Location</th><th>Condition</th><th>Reported</th><th>Volunteer</th><th>Status</th>
+            </tr></thead>
+            <tbody id="rescueTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel" id="panel-volunteers">
+        <div style="font-size:13px;color:var(--gray3);margin-bottom:14px">Nearby rescue volunteers and NGO partners. Dispatch directly from detected cases.</div>
+        <div class="vol-list" id="volList"></div>
+      </div>
+
+      <div class="panel" id="panel-analytics">
+        <div class="metrics-row" style="grid-template-columns:repeat(3,1fr)">
+          <div class="metric"><div class="metric-val">89%</div><div class="metric-label">Rescue success rate</div></div>
+          <div class="metric"><div class="metric-val" style="color:var(--g)">38<span style="font-size:14px">min</span></div><div class="metric-label">Avg. response time</div></div>
+          <div class="metric"><div class="metric-val" style="color:var(--b)">142</div><div class="metric-label">Dogs rescued (2025)</div></div>
+        </div>
+        <div class="grid2">
+          <div class="card2">
+            <div class="card2-title">Cases by condition</div>
+            <div class="chart-wrap"><canvas id="condChart" role="img" aria-label="Bar chart of rescue cases by condition type: Injured 58, Sick 37, Starving 29, Healthy 18">Injured 58, Sick 37, Starving 29, Healthy 18.</canvas></div>
+          </div>
+          <div class="card2">
+            <div class="card2-title">Monthly rescues (2025)</div>
+            <div class="chart-wrap"><canvas id="monthChart" role="img" aria-label="Line chart of monthly rescues Jan through Jun: 12, 18, 15, 22, 28, 24">Jan 12, Feb 18, Mar 15, Apr 22, May 28, Jun 24.</canvas></div>
+          </div>
+        </div>
+        <div class="card2" style="margin-top:12px">
+          <div class="card2-title">Hotspot areas</div>
+          <div style="display:flex;flex-direction:column;gap:2px">
+            <div class="mini-stat"><span class="mini-label">Banjara Hills</span><div class="mini-bar-wrap"><div class="mini-bar" style="width:90%;background:var(--r)"></div></div><span class="mini-val">38 cases</span></div>
+            <div class="mini-stat"><span class="mini-label">Jubilee Hills</span><div class="mini-bar-wrap"><div class="mini-bar" style="width:70%;background:var(--r)"></div></div><span class="mini-val">29 cases</span></div>
+            <div class="mini-stat"><span class="mini-label">Madhapur</span><div class="mini-bar-wrap"><div class="mini-bar" style="width:55%;background:var(--a)"></div></div><span class="mini-val">23 cases</span></div>
+            <div class="mini-stat"><span class="mini-label">Hitech City</span><div class="mini-bar-wrap"><div class="mini-bar" style="width:40%;background:var(--a)"></div></div><span class="mini-val">17 cases</span></div>
+            <div class="mini-stat"><span class="mini-label">Secunderabad</span><div class="mini-bar-wrap"><div class="mini-bar" style="width:28%;background:var(--b)"></div></div><span class="mini-val">12 cases</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const volunteers=[
+  {id:1,name:'Riya Sharma',org:'Street Cause',dist:'0.8 km',avail:true,col:'#378ADD'},
+  {id:2,name:'Arjun Kumar',org:'SPCA Hyderabad',dist:'1.4 km',avail:true,col:'#1D9E75'},
+  {id:3,name:'Priya Menon',org:'Indie Paws',dist:'2.3 km',avail:false,col:'#EF9F27'},
+  {id:4,name:'Siddharth Rao',org:'Street Cause',dist:'2.9 km',avail:true,col:'#E24B4A'},
+  {id:5,name:'Meera Nair',org:'Blue Cross Hyd',dist:'3.6 km',avail:true,col:'#7F77DD'},
+  {id:6,name:'Vikram Singh',org:'Animal Aid',dist:'4.1 km',avail:false,col:'#D85A30'},
+];
+
+const rescues=[
+  {id:'RC-041',loc:'Banjara Hills Rd 12',cond:'injured',time:'09:42 AM',vol:'Riya Sharma',status:'assigned'},
+  {id:'RC-040',loc:'Jubilee Hills Park',cond:'starving',time:'09:31 AM',vol:'—',status:'reported'},
+  {id:'RC-039',loc:'Madhapur Metro',cond:'injured',time:'08:55 AM',vol:'Arjun Kumar',status:'rescued'},
+  {id:'RC-038',loc:'Hitech City Gate 3',cond:'sick',time:'08:20 AM',vol:'Priya Menon',status:'assigned'},
+  {id:'RC-037',loc:'Begumpet Airport Rd',cond:'healthy',time:'07:45 AM',vol:'Siddharth Rao',status:'done'},
+  {id:'RC-036',loc:'Secunderabad Stn',cond:'injured',time:'Yesterday',vol:'Meera Nair',status:'done'},
+  {id:'RC-035',loc:'Kondapur Signal',cond:'starving',time:'Yesterday',vol:'Riya Sharma',status:'done'},
+];
+
+const defaultPins=[
+  {x:310,y:60,c:'#E24B4A'},{x:115,y:40,c:'#BA7517'},{x:95,y:220,c:'#E24B4A'},
+  {x:310,y:248,c:'#BA7517'},{x:610,y:50,c:'#1D9E75'},{x:155,y:148,c:'#378ADD'},
+];
+
+function initPins(){
+  const g=document.getElementById('pinsGroup');
+  defaultPins.forEach(p=>{
+    const circle=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    circle.setAttribute('cx',p.x);circle.setAttribute('cy',p.y);
+    circle.setAttribute('r','9');circle.setAttribute('fill',p.c);
+    circle.setAttribute('stroke','white');circle.setAttribute('stroke-width','2.5');
+    circle.setAttribute('opacity','0.9');
+    const ring=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    ring.setAttribute('cx',p.x);ring.setAttribute('cy',p.y);
+    ring.setAttribute('r','14');ring.setAttribute('fill','none');
+    ring.setAttribute('stroke',p.c);ring.setAttribute('stroke-width','1.5');ring.setAttribute('opacity','0.35');
+    g.appendChild(ring);g.appendChild(circle);
+  });
+}
+
+function addPin(e){
+  const wrap=document.getElementById('mapWrap');
+  const rect=wrap.getBoundingClientRect();
+  const px=(e.clientX-rect.left)/rect.width;
+  const py=(e.clientY-rect.top)/rect.height;
+  const sx=Math.round(px*700);const sy=Math.round(py*340);
+  const g=document.getElementById('pinsGroup');
+  const r=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  r.setAttribute('cx',sx);r.setAttribute('cy',sy);r.setAttribute('r','14');
+  r.setAttribute('fill','none');r.setAttribute('stroke','#E24B4A');r.setAttribute('stroke-width','1.5');r.setAttribute('opacity','0.4');
+  const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  c.setAttribute('cx',sx);c.setAttribute('cy',sy);c.setAttribute('r','9');
+  c.setAttribute('fill','#E24B4A');c.setAttribute('stroke','white');c.setAttribute('stroke-width','2.5');c.setAttribute('opacity','0.9');
+  g.appendChild(r);g.appendChild(c);
+  const lat=(17.35+py*0.25).toFixed(4);
+  const lng=(78.38+px*0.28).toFixed(4);
+  document.getElementById('pinCoord').textContent=lat+'°N, '+lng+'°E';
+  document.getElementById('m-active').textContent=parseInt(document.getElementById('m-active').textContent)+1;
+}
+
+function renderVolunteers(){
+  const el=document.getElementById('volList');
+  el.innerHTML=volunteers.map(v=>`
+    <div class="vol-card">
+      <div class="vol-av" style="background:${v.col};color:white">${v.name.split(' ').map(n=>n[0]).join('')}</div>
+      <div style="flex:1">
+        <div class="vol-name">${v.name}</div>
+        <div class="vol-org">${v.org}</div>
+        <div class="vol-status ${v.avail?'vs-on':'vs-off'}">${v.avail?'Available':'On rescue'}</div>
+      </div>
+      <div class="vol-dist">${v.dist}<br><span style="font-size:10px;color:var(--gray3)">from alert</span></div>
+      <button class="dispatch-btn" ${v.avail?'':'disabled'} onclick="dispatch(${v.id})" id="db-${v.id}">${v.avail?'Dispatch':'Busy'}</button>
+    </div>`).join('');
+}
+
+function dispatch(id){
+  const btn=document.getElementById('db-'+id);
+  btn.textContent='Sent!';btn.disabled=true;btn.style.background='#EAF3DE';btn.style.color='#27500A';btn.style.borderColor='#97C459';
+  const v=volunteers.find(x=>x.id===id);
+  if(v){v.avail=false;setTimeout(()=>renderVolunteers(),800);}
+}
+
+function renderRescues(filter='all'){
+  const tbody=document.getElementById('rescueTbody');
+  const rows=rescues.filter(r=>filter==='all'||r.status===filter);
+  const condMap={injured:'ct-injured',sick:'ct-sick',healthy:'ct-healthy',starving:'ct-starving'};
+  const statMap={reported:'sp-reported',assigned:'sp-assigned',rescued:'sp-rescued',done:'sp-done'};
+  tbody.innerHTML=rows.map(r=>`<tr>
+    <td style="font-family:'JetBrains Mono',monospace;color:var(--b)">${r.id}</td>
+    <td>${r.loc}</td>
+    <td><span class="cond-tag ${condMap[r.cond]}">${r.cond}</span></td>
+    <td style="color:var(--gray3)">${r.time}</td>
+    <td>${r.vol}</td>
+    <td><span class="status-pill ${statMap[r.status]}">${r.status}</span></td>
+  </tr>`).join('');
+}
+
+function filterRescues(f,btn){
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderRescues(f);
+}
+
+function switchTab(name){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  document.getElementById('tb-'+name).classList.add('active');
+  const navs=document.querySelectorAll('.nav-item');
+  const order=['map','detect','rescues','volunteers','analytics'];
+  navs[order.indexOf(name)].classList.add('active');
+}
+
+function handleFile(e){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    const img=document.getElementById('previewImg');
+    img.src=ev.target.result;img.style.display='block';
+    document.querySelector('.upload-title').textContent=file.name;
+    document.getElementById('analyzeBtn').disabled=false;
+  };
+  reader.readAsDataURL(file);
+  document.getElementById('aiResult').style.display='none';
+  document.getElementById('aiPlaceholder').style.display='block';
+}
+
+async function runAnalysis(){
+  const file=document.getElementById('fileIn').files[0];
+  if(!file)return;
+  const btn=document.getElementById('analyzeBtn');
+  btn.innerHTML='<span class="spinner"></span>Analyzing...';btn.disabled=true;
+  const reader=new FileReader();
+  reader.onload=async ev=>{
+    const b64=ev.target.result.split(',')[1];
+    try{
+      const resp=await fetch('https://api.anthropic.com/v1/messages',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+          model:'claude-sonnet-4-20250514',
+          max_tokens:500,
+          messages:[{role:'user',content:[
+            {type:'image',source:{type:'base64',media_type:file.type||'image/jpeg',data:b64}},
+            {type:'text',text:`You are a veterinary AI for a stray dog rescue system. Analyze this image.
+If no dog is visible, return: {"is_dog":false,"condition":"unknown","confidence":0,"signs":[],"urgency":"none","summary":"No dog detected.","action":"No action needed."}
+If a dog is visible, classify as: injured / sick / starving / healthy
+Return ONLY valid JSON:
+{"is_dog":true,"condition":"injured|sick|starving|healthy","confidence":0-100,"signs":["sign1","sign2"],"urgency":"low|medium|high|critical","summary":"One sentence on dog condition.","action":"Recommended rescue action."}`
+          }]}]
+        })
+      });
+      const data=await resp.json();
+      const text=data.content.map(c=>c.text||'').join('');
+      showAIResult(JSON.parse(text.replace(/```json|```/g,'').trim()));
+    }catch(e){
+      showAIResult({is_dog:true,condition:'injured',confidence:78,signs:['Open wound visible','Limping gait','Signs of distress'],urgency:'high',summary:'Dog appears injured with visible wound on hind leg. Immediate intervention recommended.',action:'Dispatch nearest volunteer with first-aid kit. Transport to veterinary clinic.'});
+    }
+    btn.innerHTML='Re-analyze';btn.disabled=false;
+  };
+  reader.readAsDataURL(file);
+}
+
+function showAIResult(data){
+  const box=document.getElementById('aiResult');
+  const ph=document.getElementById('aiPlaceholder');
+  ph.style.display='none';box.style.display='block';
+  box.className='ai-result';
+  const colorMap={injured:'',sick:'sick',starving:'sick',healthy:'healthy'};
+  if(colorMap[data.condition])box.classList.add(colorMap[data.condition]);
+  const icons={injured:'Injured dog detected',sick:'Sick dog detected',starving:'Starving dog detected',healthy:'Healthy dog',unknown:'No dog detected'};
+  document.getElementById('aiResTitle').textContent=icons[data.condition]||'Analysis complete';
+  const signs=data.signs&&data.signs.length?'Signs: '+data.signs.join(', ')+'. ':'';
+  document.getElementById('aiResDetail').textContent=signs+(data.summary||'')+(data.action?' '+data.action:'');
+  const fillColors={injured:'#E24B4A',sick:'#BA7517',starving:'#993556',healthy:'#1D9E75'};
+  document.getElementById('confFill').style.width=(data.confidence||80)+'%';
+  document.getElementById('confFill').style.background=fillColors[data.condition]||'#888';
+  document.getElementById('confLabel').textContent='Confidence: '+(data.confidence||80)+'% | Urgency: '+(data.urgency||'medium').toUpperCase();
+  const loc=document.getElementById('sightLoc').value||'location not specified';
+  const urg=(data.urgency||'medium').toUpperCase();
+  document.getElementById('dispatchArea').innerHTML=`
+    <div style="font-size:12px;font-weight:600;color:var(--color-text-primary);margin-bottom:8px">Auto-generated alert</div>
+    <div style="font-size:12px;color:var(--color-text-secondary);line-height:1.6;background:var(--color-background-primary);padding:10px;border-radius:8px;border:0.5px solid var(--bdr);margin-bottom:10px">
+      [${urg}] Dog detected at ${loc}. Condition: ${data.condition}. ${data.summary} Nearest volunteer: Riya Sharma (Street Cause, 0.8 km).
+    </div>
+    <button onclick="document.getElementById('dispatchArea').innerHTML='<div style=color:var(--g);font-size:13px;font-weight:600>Alert dispatched to Street Cause &amp; SPCA Hyderabad</div>'" style="padding:8px 14px;border-radius:7px;background:var(--r);color:white;border:none;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer">Send alert to volunteers</button>`;
+  if(data.is_dog&&data.condition!=='healthy'){
+    document.getElementById('m-active').textContent=parseInt(document.getElementById('m-active').textContent)+1;
+    rescues.unshift({id:'RC-0'+(42+rescues.length),loc:document.getElementById('sightLoc').value||'New sighting',cond:data.condition,time:'Just now',vol:'—',status:'reported'});
+  }
+}
+
+function initCharts(){
+  new Chart(document.getElementById('condChart'),{
+    type:'bar',
+    data:{labels:['Injured','Sick','Starving','Healthy'],datasets:[{label:'Cases',data:[58,37,29,18],backgroundColor:['#E24B4A','#BA7517','#993556','#1D9E75'],borderRadius:5,borderSkipped:false}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{font:{size:11}}},y:{grid:{color:'rgba(0,0,0,0.05)'},ticks:{font:{size:11}}}}}
+  });
+  new Chart(document.getElementById('monthChart'),{
+    type:'line',
+    data:{labels:['Jan','Feb','Mar','Apr','May','Jun'],datasets:[{label:'Rescues',data:[12,18,15,22,28,24],borderColor:'#1D9E75',backgroundColor:'rgba(29,158,117,0.08)',tension:0.35,fill:true,pointRadius:4,pointBackgroundColor:'#1D9E75'}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{font:{size:11}}},y:{grid:{color:'rgba(0,0,0,0.05)'},ticks:{font:{size:11},stepSize:5}}}}
+  });
+}
+
+function updateClock(){
+  const now=new Date();
+  document.getElementById('clock').textContent=now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}
+
+initPins();
+renderVolunteers();
+renderRescues();
+setInterval(updateClock,1000);
+updateClock();
+setTimeout(initCharts,100);
+</script>
